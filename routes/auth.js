@@ -1,19 +1,22 @@
-const express = require("express");
+const router = require('express').Router();
 
-const { register, login, changePassword } = require("../controllers/auth");
+const { register, login, changePassword } = require('../controllers/auth');
 
-const auth = require("../middlewares/auth");
+const auth = require('../middlewares/auth');
 
-const router = express.Router();
+const {
+  validateRegister,
+  validateLogin,
+  validateChangePassword,
+} = require('../middlewares/validation');
 
-// REGISTRO
-router.post("/register", register);
+// Registro de usuarios
+router.post('/register', validateRegister, register);
 
-// INICIO DE SESIÓN
-router.post("/login", login);
+// Inicio de sesión
+router.post('/login', validateLogin, login);
 
-// CAMBIAR CONTRASEÑA
-// Esta ruta requiere que el usuario haya iniciado sesión.
-router.patch("/change-password", auth, changePassword);
+// Cambio de contraseña
+router.patch('/change-password', auth, validateChangePassword, changePassword);
 
 module.exports = router;

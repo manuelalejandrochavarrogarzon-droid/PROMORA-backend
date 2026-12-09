@@ -1,16 +1,16 @@
-const User = require("../models/User");
+const User = require('../models/User');
 
 // ==========================================
 // CONSULTAR PERFIL DEL USUARIO AUTENTICADO
 // ==========================================
 
-const getCurrentUser = async (req, res) => {
+const getCurrentUser = async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id);
 
     if (!user) {
       return res.status(404).json({
-        message: "No se encontró el usuario",
+        message: 'No se encontró el usuario',
       });
     }
 
@@ -25,10 +25,7 @@ const getCurrentUser = async (req, res) => {
       },
     });
   } catch (error) {
-    return res.status(500).json({
-      message: "Error al consultar el perfil",
-      error: error.message,
-    });
+    return next(error);
   }
 };
 
@@ -36,9 +33,9 @@ const getCurrentUser = async (req, res) => {
 // ACTUALIZAR PERFIL DEL USUARIO AUTENTICADO
 // ==========================================
 
-const updateCurrentUser = async (req, res) => {
+const updateCurrentUser = async (req, res, next) => {
   try {
-    const allowedFields = ["name", "businessName"];
+    const allowedFields = ['name', 'businessName'];
     const updates = {};
 
     allowedFields.forEach((field) => {
@@ -49,7 +46,7 @@ const updateCurrentUser = async (req, res) => {
 
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({
-        message: "No hay información válida para actualizar",
+        message: 'No hay información válida para actualizar',
       });
     }
 
@@ -60,13 +57,13 @@ const updateCurrentUser = async (req, res) => {
 
     if (!user) {
       return res.status(404).json({
-        message: "Usuario no encontrado",
+        message: 'Usuario no encontrado',
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Perfil actualizado correctamente",
+      message: 'Perfil actualizado correctamente',
       user: {
         id: user._id,
         name: user.name,
@@ -76,10 +73,7 @@ const updateCurrentUser = async (req, res) => {
       },
     });
   } catch (error) {
-    return res.status(400).json({
-      message: "Error al actualizar el perfil",
-      error: error.message,
-    });
+    return next(error);
   }
 };
 
@@ -87,30 +81,28 @@ const updateCurrentUser = async (req, res) => {
 // CONSULTAR TODOS LOS USUARIOS (ADMIN)
 // ==========================================
 
-const getAllUsers = async (req, res) => {
+const getAllUsers = async (req, res, next) => {
   try {
     const { role, search } = req.query;
 
     const filters = {};
 
-    // Filtrar por tipo de usuario
     if (role) {
-      const allowedRoles = ["customer", "merchant", "admin"];
+      const allowedRoles = ['customer', 'merchant', 'admin'];
 
       if (!allowedRoles.includes(role)) {
         return res.status(400).json({
-          message: "El tipo de usuario no es válido",
+          message: 'El tipo de usuario no es válido',
         });
       }
 
       filters.role = role;
     }
 
-    // Buscar por nombre, correo o negocio
     if (search && search.trim()) {
       const searchRegex = new RegExp(
-        search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-        "i",
+        search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+        'i',
       );
 
       filters.$or = [
@@ -121,7 +113,7 @@ const getAllUsers = async (req, res) => {
     }
 
     const users = await User.find(filters)
-      .select("name email role businessName createdAt")
+      .select('name email role businessName createdAt')
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
@@ -137,10 +129,7 @@ const getAllUsers = async (req, res) => {
       })),
     });
   } catch (error) {
-    return res.status(500).json({
-      message: "Error al consultar los usuarios",
-      error: error.message,
-    });
+    return next(error);
   }
 };
 

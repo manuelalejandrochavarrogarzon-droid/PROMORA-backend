@@ -1,4 +1,4 @@
-const express = require("express");
+const router = require('express').Router();
 
 const {
   getPromotions,
@@ -11,53 +11,71 @@ const {
   getAllPromotionsAdmin,
   updatePromotionStatusAdmin,
   deletePromotionAdmin,
-} = require("../controllers/promotions");
+} = require('../controllers/promotions');
 
-const auth = require("../middlewares/auth");
-const requireMerchant = require("../middlewares/requireMerchant");
-const requireAdmin = require("../middlewares/requireAdmin");
+const auth = require('../middlewares/auth');
+const requireMerchant = require('../middlewares/requireMerchant');
+const requireAdmin = require('../middlewares/requireAdmin');
 
-const router = express.Router();
+const {
+  validateCreatePromotion,
+  validateUpdatePromotion,
+  validatePromotionId,
+  validateAdminPromotionStatus,
+} = require('../middlewares/validation');
 
-// ==========================================
-// RUTAS DE ADMINISTRACIÓN
-// ==========================================
-
-router.get("/admin/all", auth, requireAdmin, getAllPromotionsAdmin);
+// Rutas exclusivas del administrador
+router.get('/admin/all', auth, requireAdmin, getAllPromotionsAdmin);
 
 router.patch(
-  "/admin/:id/status",
+  '/admin/:id/status',
   auth,
   requireAdmin,
+  validateAdminPromotionStatus,
   updatePromotionStatusAdmin,
 );
 
-router.delete("/admin/:id", auth, requireAdmin, deletePromotionAdmin);
+router.delete(
+  '/admin/:id',
+  auth,
+  requireAdmin,
+  validatePromotionId,
+  deletePromotionAdmin,
+);
 
-// ==========================================
-// RUTAS DE COMERCIANTES
-// ==========================================
+// Rutas del comerciante
+router.get('/my-promotions', auth, requireMerchant, getMyPromotions);
 
-router.get("/my-promotions", auth, requireMerchant, getMyPromotions);
+router.post(
+  '/',
+  auth,
+  requireMerchant,
+  validateCreatePromotion,
+  createPromotion,
+);
 
-// ==========================================
-// RUTAS PÚBLICAS
-// ==========================================
+router.patch(
+  '/:id',
+  auth,
+  requireMerchant,
+  validatePromotionId,
+  validateUpdatePromotion,
+  updatePromotion,
+);
 
-router.get("/", getPromotions);
+router.delete(
+  '/:id',
+  auth,
+  requireMerchant,
+  validatePromotionId,
+  deletePromotion,
+);
 
-router.post("/:id/click", recordPromotionClick);
+// Rutas públicas
+router.get('/', getPromotions);
 
-router.get("/:id", getPromotionById);
+router.post('/:id/click', validatePromotionId, recordPromotionClick);
 
-// ==========================================
-// CREAR, ACTUALIZAR Y ELIMINAR
-// ==========================================
-
-router.post("/", auth, requireMerchant, createPromotion);
-
-router.patch("/:id", auth, requireMerchant, updatePromotion);
-
-router.delete("/:id", auth, requireMerchant, deletePromotion);
+router.get('/:id', validatePromotionId, getPromotionById);
 
 module.exports = router;

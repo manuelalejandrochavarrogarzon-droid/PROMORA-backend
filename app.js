@@ -1,25 +1,30 @@
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
+require('dotenv').config();
 
-const connectDatabase = require("./config/database");
+const express = require('express');
+const cors = require('cors');
 
-const authRoutes = require("./routes/auth");
-const usersRoutes = require("./routes/users");
-const promotionsRoutes = require("./routes/promotions");
-const statisticsRoutes = require("./routes/statistics");
-const favoritesRoutes = require("./routes/favorites");
+const connectDatabase = require('./config/database');
+const config = require('./config');
+
+const errorHandler = require('./middlewares/errorHandler');
+
+const authRoutes = require('./routes/auth');
+const userRoutes = require('./routes/users');
+const promotionRoutes = require('./routes/promotions');
+const statisticsRoutes = require('./routes/statistics');
+const favoritesRoutes = require('./routes/favorites');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
+// ORÍGENES AUTORIZADOS
 const allowedOrigins = [
-  "http://localhost:5173",
-  "https://promora-fronend.vercel.app",
+  'http://localhost:5173',
+  'https://promora-fronend.vercel.app',
   process.env.CLIENT_URL,
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
+// CONFIGURACIÓN CORS
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -27,65 +32,67 @@ app.use(
         return callback(null, true);
       }
 
-      return callback(new Error("Origen no autorizado por CORS"));
+      const error = new Error('Origen no autorizado por CORS');
+      error.statusCode = 403;
+      error.publicMessage = 'No tienes autorización para acceder a este servidor.';
+
+      return callback(error);
     },
-    methods: ["GET", "POST", "PATCH", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
   }),
 );
 
-app.use(express.json({ limit: "10mb" }));
+// LÍMITE DEL CUERPO DE LAS SOLICITUDES
+app.use(express.json({ limit: '100kb' }));
 
-app.get("/", (req, res) => {
+// RUTA PRINCIPAL
+app.get('/', (req, res) => {
   res.status(200).json({
-    message: "¡Bienvenido al backend de PROMORA!",
-    status: "Servidor funcionando correctamente",
+    message: 'Bienvenido a la API de PROMORA',
+    status: 'Servidor activo',
   });
 });
 
-app.get("/api/status", (req, res) => {
+// RUTA DE ESTADO
+app.get('/api/status', (req, res) => {
   res.status(200).json({
     success: true,
-    message: "La API de PROMORA está activa",
+    message: 'API de PROMORA funcionando correctamente',
   });
 });
 
-app.use("/api/auth", authRoutes);
-app.use("/api/users", usersRoutes);
-app.use("/api/promotions", promotionsRoutes);
-app.use("/api/statistics", statisticsRoutes);
-app.use("/api/favorites", favoritesRoutes);
+// RUTAS DE LA API
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/promotions', promotionRoutes);
+app.use('/api/statistics', statisticsRoutes);
+app.use('/api/favorites', favoritesRoutes);
 
+// RUTA NO ENCONTRADA
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: "La ruta solicitada no existe.",
+    message: 'La ruta solicitada no existe.',
   });
 });
 
-app.use((error, req, res, next) => {
-  console.error("Error del servidor:", error.message);
+// MANEJO CENTRALIZADO DE ERRORES
+app.use(errorHandler);
 
-  res.status(error.status || 500).json({
-    success: false,
-    message:
-      process.env.NODE_ENV === "production"
-        ? "Ha ocurrido un error interno del servidor."
-        : error.message,
-  });
-});
-
+// CONEXIÓN A BASE DE DATOS E INICIO DEL SERVIDOR
 const startServer = async () => {
   try {
     await connectDatabase();
 
-    app.listen(PORT, () => {
-      console.log(`🚀 PROMORA backend ejecutándose en el puerto ${PORT}`);
+    app.listen(config.PORT, () => {
+      console.log(`Servidor PROMORA ejecutándose en el puerto ${config.PORT}`);
     });
   } catch (error) {
-    console.error("No fue posible iniciar PROMORA:", error.message);
+    console.error('No fue posible iniciar el servidor:', error.message);
     process.exit(1);
   }
 };
 
 startServer();
+
+module.exports = app;

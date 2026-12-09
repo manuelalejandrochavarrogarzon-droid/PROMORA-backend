@@ -1,26 +1,26 @@
-const mongoose = require("mongoose");
-const User = require("../models/User");
-const Promotion = require("../models/Promotion");
+const mongoose = require('mongoose');
+const User = require('../models/User');
+const Promotion = require('../models/Promotion');
 
 // CONSULTAR FAVORITOS
 const getFavorites = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).populate({
-      path: "favorites",
+      path: 'favorites',
       match: {
-        status: "active",
+        status: 'active',
         endDate: { $gt: new Date() },
       },
       populate: {
-        path: "merchant",
-        select: "name businessName",
+        path: 'merchant',
+        select: 'name businessName',
       },
     });
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "No se encontró el usuario",
+        message: 'No se encontró el usuario',
       });
     }
 
@@ -31,7 +31,7 @@ const getFavorites = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "Error al consultar los favoritos",
+      message: 'Error al consultar los favoritos',
       error: error.message,
     });
   }
@@ -45,20 +45,20 @@ const addFavorite = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(promotionId)) {
       return res.status(400).json({
         success: false,
-        message: "El identificador de la promoción no es válido",
+        message: 'El identificador de la promoción no es válido',
       });
     }
 
     const promotion = await Promotion.findOne({
       _id: promotionId,
-      status: "active",
+      status: 'active',
       endDate: { $gt: new Date() },
     });
 
     if (!promotion) {
       return res.status(404).json({
         success: false,
-        message: "La promoción no existe o ya no está disponible",
+        message: 'La promoción no existe o ya no está disponible',
       });
     }
 
@@ -73,18 +73,18 @@ const addFavorite = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "No se encontró el usuario",
+        message: 'No se encontró el usuario',
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Promoción agregada a favoritos",
+      message: 'Promoción agregada a favoritos',
     });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "Error al agregar la promoción a favoritos",
+      message: 'Error al agregar la promoción a favoritos',
       error: error.message,
     });
   }
@@ -98,7 +98,7 @@ const removeFavorite = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(promotionId)) {
       return res.status(400).json({
         success: false,
-        message: "El identificador de la promoción no es válido",
+        message: 'El identificador de la promoción no es válido',
       });
     }
 
@@ -113,18 +113,18 @@ const removeFavorite = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "No se encontró el usuario",
+        message: 'No se encontró el usuario',
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Promoción eliminada de favoritos",
+      message: 'Promoción eliminada de favoritos',
     });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "Error al eliminar la promoción de favoritos",
+      message: 'Error al eliminar la promoción de favoritos',
       error: error.message,
     });
   }

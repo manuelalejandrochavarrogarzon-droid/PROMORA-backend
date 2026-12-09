@@ -1,10 +1,10 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
 const promotionSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, "El título de la promoción es obligatorio"],
+      required: [true, 'El título de la promoción es obligatorio'],
       trim: true,
       minlength: 3,
       maxlength: 100,
@@ -12,42 +12,42 @@ const promotionSchema = new mongoose.Schema(
 
     description: {
       type: String,
-      required: [true, "La descripción es obligatoria"],
+      required: [true, 'La descripción es obligatoria'],
       trim: true,
       maxlength: 1000,
     },
 
     category: {
       type: String,
-      required: [true, "La categoría es obligatoria"],
+      required: [true, 'La categoría es obligatoria'],
       enum: [
-        "technology",
-        "fashion",
-        "home",
-        "sports",
-        "beauty",
-        "appliances",
-        "toys",
-        "food",
-        "other",
+        'technology',
+        'fashion',
+        'home',
+        'sports',
+        'beauty',
+        'appliances',
+        'toys',
+        'food',
+        'other',
       ],
     },
 
     originalPrice: {
       type: Number,
-      required: [true, "El precio original es obligatorio"],
-      min: [0.01, "El precio original debe ser mayor que cero"],
+      required: [true, 'El precio original es obligatorio'],
+      min: [0.01, 'El precio original debe ser mayor que cero'],
     },
 
     discountPrice: {
       type: Number,
-      required: [true, "El precio con descuento es obligatorio"],
-      min: [0, "El precio con descuento no puede ser negativo"],
+      required: [true, 'El precio con descuento es obligatorio'],
+      min: [0, 'El precio con descuento no puede ser negativo'],
       validate: {
-        validator: function (value) {
+        validator(value) {
           return value <= this.originalPrice;
         },
-        message: "El precio promocional no puede superar el precio original",
+        message: 'El precio promocional no puede superar el precio original',
       },
     },
 
@@ -59,41 +59,41 @@ const promotionSchema = new mongoose.Schema(
 
     imageUrl: {
       type: String,
-      required: [true, "La imagen es obligatoria"],
+      required: [true, 'La imagen es obligatoria'],
       trim: true,
       validate: {
-        validator: function (value) {
+        validator(value) {
           try {
             const url = new URL(value);
-            return ["http:", "https:"].includes(url.protocol);
-          } catch {
+            return ['http:', 'https:'].includes(url.protocol);
+          } catch (error) {
             return false;
           }
         },
-        message: "La URL de la imagen no es válida",
+        message: 'La URL de la imagen no es válida',
       },
     },
 
     productUrl: {
       type: String,
-      required: [true, "El enlace del comercio es obligatorio"],
+      required: [true, 'El enlace del comercio es obligatorio'],
       trim: true,
       validate: {
-        validator: function (value) {
+        validator(value) {
           try {
             const url = new URL(value);
-            return ["http:", "https:"].includes(url.protocol);
-          } catch {
+            return ['http:', 'https:'].includes(url.protocol);
+          } catch (error) {
             return false;
           }
         },
-        message: "El enlace del comercio no es válido",
+        message: 'El enlace del comercio no es válido',
       },
     },
 
     merchant: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
     },
 
@@ -104,19 +104,19 @@ const promotionSchema = new mongoose.Schema(
 
     endDate: {
       type: Date,
-      required: [true, "La fecha de finalización es obligatoria"],
+      required: [true, 'La fecha de finalización es obligatoria'],
       validate: {
-        validator: function (value) {
+        validator(value) {
           return value > this.startDate;
         },
-        message: "La fecha de finalización debe ser posterior a la inicial",
+        message: 'La fecha de finalización debe ser posterior a la inicial',
       },
     },
 
     status: {
       type: String,
-      enum: ["active", "paused", "expired"],
-      default: "active",
+      enum: ['active', 'paused', 'expired'],
+      default: 'active',
     },
 
     // Estadísticas de la promoción
@@ -138,11 +138,11 @@ const promotionSchema = new mongoose.Schema(
 );
 
 // Calcular automáticamente el porcentaje de descuento
-promotionSchema.pre("validate", function () {
+promotionSchema.pre('validate', function () {
   if (
-    this.originalPrice > 0 &&
-    this.discountPrice >= 0 &&
-    this.discountPrice <= this.originalPrice
+    this.originalPrice > 0
+    && this.discountPrice >= 0
+    && this.discountPrice <= this.originalPrice
   ) {
     this.discountPercentage = Math.round(
       ((this.originalPrice - this.discountPrice) / this.originalPrice) * 100,
@@ -150,4 +150,4 @@ promotionSchema.pre("validate", function () {
   }
 });
 
-module.exports = mongoose.model("Promotion", promotionSchema);
+module.exports = mongoose.model('Promotion', promotionSchema);
