@@ -3,8 +3,8 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 
-const connectDatabase = require('./config/database');
 const config = require('./config');
+const connectDatabase = require('./config/database');
 
 const errorHandler = require('./middlewares/errorHandler');
 

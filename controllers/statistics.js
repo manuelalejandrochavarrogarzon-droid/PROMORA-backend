@@ -6,7 +6,7 @@ const User = require('../models/User');
 // ESTADÍSTICAS GENERALES DEL COMERCIO
 // ==========================================
 
-const getMerchantStatistics = async (req, res) => {
+const getMerchantStatistics = async (req, res, next) => {
   try {
     const merchantId = new mongoose.Types.ObjectId(req.user._id);
 
@@ -82,10 +82,8 @@ const getMerchantStatistics = async (req, res) => {
       },
     });
   } catch (error) {
-    return res.status(500).json({
-      message: 'Error al consultar las estadísticas del comercio',
-      error: error.message,
-    });
+    error.publicMessage = 'No fue posible consultar las estadísticas del comercio. Inténtalo nuevamente.';
+    return next(error);
   }
 };
 
@@ -93,11 +91,11 @@ const getMerchantStatistics = async (req, res) => {
 // ESTADÍSTICAS GENERALES DEL ADMINISTRADOR
 // ==========================================
 
-const getAdminStatistics = async (req, res) => {
+const getAdminStatistics = async (req, res, next) => {
   try {
     const now = new Date();
 
-    // Consultar usuarios por tipo
+    // CONSULTAR USUARIOS POR TIPO
     const userStatistics = await User.aggregate([
       {
         $group: {
@@ -130,7 +128,7 @@ const getAdminStatistics = async (req, res) => {
       }
     });
 
-    // Consultar estadísticas de promociones
+    // CONSULTAR ESTADÍSTICAS DE PROMOCIONES
     const promotionStatistics = await Promotion.aggregate([
       {
         $group: {
@@ -216,10 +214,8 @@ const getAdminStatistics = async (req, res) => {
       },
     });
   } catch (error) {
-    return res.status(500).json({
-      message: 'Error al consultar las estadísticas generales',
-      error: error.message,
-    });
+    error.publicMessage = 'No fue posible consultar las estadísticas generales. Inténtalo nuevamente.';
+    return next(error);
   }
 };
 

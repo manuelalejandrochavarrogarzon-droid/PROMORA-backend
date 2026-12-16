@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const config = require('../config');
 
 const auth = (req, res, next) => {
   const { authorization } = req.headers;
@@ -10,10 +11,19 @@ const auth = (req, res, next) => {
     });
   }
 
-  const token = authorization.replace('Bearer ', '');
+  if (!config.JWT_SECRET) {
+    console.error('No está configurada la variable JWT_SECRET.');
+
+    return res.status(500).json({
+      success: false,
+      message: 'Error interno del servidor.',
+    });
+  }
+
+  const token = authorization.slice(7);
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, config.JWT_SECRET);
 
     req.user = payload;
 

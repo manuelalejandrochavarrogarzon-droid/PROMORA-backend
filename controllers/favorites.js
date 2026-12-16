@@ -3,7 +3,7 @@ const User = require('../models/User');
 const Promotion = require('../models/Promotion');
 
 // CONSULTAR FAVORITOS
-const getFavorites = async (req, res) => {
+const getFavorites = async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id).populate({
       path: 'favorites',
@@ -29,16 +29,13 @@ const getFavorites = async (req, res) => {
       favorites: user.favorites,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Error al consultar los favoritos',
-      error: error.message,
-    });
+    error.publicMessage = 'No fue posible consultar tus favoritos. Inténtalo nuevamente.';
+    return next(error);
   }
 };
 
 // AGREGAR FAVORITO
-const addFavorite = async (req, res) => {
+const addFavorite = async (req, res, next) => {
   try {
     const { promotionId } = req.params;
 
@@ -82,16 +79,13 @@ const addFavorite = async (req, res) => {
       message: 'Promoción agregada a favoritos',
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Error al agregar la promoción a favoritos',
-      error: error.message,
-    });
+    error.publicMessage = 'No fue posible agregar la promoción a favoritos. Inténtalo nuevamente.';
+    return next(error);
   }
 };
 
 // ELIMINAR FAVORITO
-const removeFavorite = async (req, res) => {
+const removeFavorite = async (req, res, next) => {
   try {
     const { promotionId } = req.params;
 
@@ -122,11 +116,8 @@ const removeFavorite = async (req, res) => {
       message: 'Promoción eliminada de favoritos',
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Error al eliminar la promoción de favoritos',
-      error: error.message,
-    });
+    error.publicMessage = 'No fue posible eliminar la promoción de favoritos. Inténtalo nuevamente.';
+    return next(error);
   }
 };
 

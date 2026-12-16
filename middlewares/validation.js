@@ -14,6 +14,7 @@ const categories = [
 
 const objectIdSchema = Joi.string().hex().length(24).required();
 
+// REGISTRO DE USUARIOS
 const validateRegister = celebrate({
   [Segments.BODY]: Joi.object({
     name: Joi.string().trim().min(2).max(60)
@@ -25,6 +26,7 @@ const validateRegister = celebrate({
   }).unknown(false),
 });
 
+// INICIO DE SESIÓN
 const validateLogin = celebrate({
   [Segments.BODY]: Joi.object({
     email: Joi.string().email().required(),
@@ -32,6 +34,7 @@ const validateLogin = celebrate({
   }).unknown(false),
 });
 
+// CAMBIAR CONTRASEÑA
 const validateChangePassword = celebrate({
   [Segments.BODY]: Joi.object({
     currentPassword: Joi.string().required(),
@@ -39,6 +42,19 @@ const validateChangePassword = celebrate({
   }).unknown(false),
 });
 
+// ACTUALIZAR PERFIL
+const validateUpdateProfile = celebrate({
+  [Segments.BODY]: Joi.object({
+    name: Joi.string().strict().trim().min(2)
+      .max(60),
+    email: Joi.string().email(),
+    businessName: Joi.string().max(100).allow(''),
+  })
+    .min(1)
+    .unknown(false),
+});
+
+// CAMPOS DE PROMOCIONES
 const promotionFields = {
   title: Joi.string().trim().min(3).max(100),
   description: Joi.string().trim().max(1000),
@@ -51,6 +67,7 @@ const promotionFields = {
   endDate: Joi.date().iso(),
 };
 
+// CREAR PROMOCIÓN
 const validateCreatePromotion = celebrate({
   [Segments.BODY]: Joi.object({
     ...promotionFields,
@@ -81,6 +98,7 @@ const validateCreatePromotion = celebrate({
     }, 'Validación de precios y fechas'),
 });
 
+// ACTUALIZAR PROMOCIÓN
 const validateUpdatePromotion = celebrate({
   [Segments.BODY]: Joi.object(promotionFields)
     .min(1)
@@ -106,12 +124,14 @@ const validateUpdatePromotion = celebrate({
     }, 'Validación de precios y fechas'),
 });
 
+// VALIDAR ID DE PROMOCIÓN
 const validatePromotionId = celebrate({
   [Segments.PARAMS]: Joi.object({
     id: objectIdSchema,
   }),
 });
 
+// VALIDAR ESTADO DE PROMOCIÓN PARA ADMINISTRADORES
 const validateAdminPromotionStatus = celebrate({
   [Segments.PARAMS]: Joi.object({
     id: objectIdSchema,
@@ -125,6 +145,7 @@ module.exports = {
   validateRegister,
   validateLogin,
   validateChangePassword,
+  validateUpdateProfile,
   validateCreatePromotion,
   validateUpdatePromotion,
   validatePromotionId,

@@ -8,6 +8,7 @@ const {
 
 const auth = require('../middlewares/auth');
 const requireAdmin = require('../middlewares/requireAdmin');
+const { validateUpdateProfile } = require('../middlewares/validation');
 
 const router = express.Router();
 
@@ -15,7 +16,7 @@ const router = express.Router();
 router.get('/me', auth, getCurrentUser);
 
 // Actualizar el perfil del usuario autenticado
-router.patch('/me', auth, updateCurrentUser);
+router.patch('/me', auth, validateUpdateProfile, updateCurrentUser);
 
 // Consultar todos los usuarios (solo administrador)
 router.get('/', auth, requireAdmin, getAllUsers);
